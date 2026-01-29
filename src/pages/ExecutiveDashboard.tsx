@@ -67,10 +67,12 @@ export default function ExecutiveDashboard() {
         <SchoolRankingChart
           data={schools.map(s => ({
             name: s.schoolName,
+            slug: s.schoolSlug,
             attendance: s.averageAttendance,
             criticalPercent: s.criticalPercent,
           }))}
           maxItems={12}
+          onBarClick={(slug) => navigate(`/escolas/${slug}`)}
         />
         <TrendChart
           data={trends.map(t => ({
