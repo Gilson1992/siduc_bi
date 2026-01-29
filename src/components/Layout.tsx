@@ -10,6 +10,7 @@ import {
   Menu,
   X
 } from 'lucide-react';
+import logoSiduc from '@/assets/logo-siduc.png';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { cn } from '@/lib/utils';
@@ -90,9 +91,11 @@ export function Layout({ children }: LayoutProps) {
               </Sheet>
 
               <Link to="/" className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-primary rounded-lg flex items-center justify-center">
-                  <School className="h-5 w-5 text-primary-foreground" />
-                </div>
+                <img 
+                  src={logoSiduc} 
+                  alt="SIDUC - Sistema de Frequência Escolar" 
+                  className="h-10 w-auto"
+                />
                 <div className="hidden sm:block">
                   <h1 className="text-sm font-bold text-foreground leading-tight">
                     Frequência Escolar
