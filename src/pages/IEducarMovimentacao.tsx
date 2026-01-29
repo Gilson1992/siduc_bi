@@ -120,6 +120,12 @@ export default function IEducarMovimentacao() {
     transferRanking,
   } = useMovementData(filters);
   
+  // Filtered schools based on district
+  const filteredSchools = useMemo(() => {
+    if (!filters.district) return schools;
+    return schools.filter(s => s.district === filters.district);
+  }, [filters.district]);
+  
   // Filter table by search
   const filteredSchoolStats = useMemo(() => {
     if (!tableSearch) return schoolStats;
@@ -212,7 +218,7 @@ export default function IEducarMovimentacao() {
             <div className="mt-4 pt-4 border-t border-border grid grid-cols-2 md:grid-cols-4 gap-3">
               <Select
                 value={filters.district || 'all'}
-                onValueChange={(v) => setFilters(f => ({ ...f, district: v === 'all' ? '' : v }))}
+                onValueChange={(v) => setFilters(f => ({ ...f, district: v === 'all' ? '' : v, schoolId: '' }))}
               >
                 <SelectTrigger>
                   <SelectValue placeholder="Distrito" />
@@ -234,7 +240,7 @@ export default function IEducarMovimentacao() {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">Todas as Escolas</SelectItem>
-                  {schools.map(s => (
+                  {filteredSchools.map(s => (
                     <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>
                   ))}
                 </SelectContent>
