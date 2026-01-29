@@ -26,17 +26,20 @@ const COLORS = {
 interface SchoolRankingChartProps {
   data: Array<{
     name: string;
+    slug: string;
     attendance: number;
     criticalPercent: number;
   }>;
   maxItems?: number;
   className?: string;
+  onBarClick?: (slug: string) => void;
 }
 
-export function SchoolRankingChart({ data, maxItems = 10, className }: SchoolRankingChartProps) {
+export function SchoolRankingChart({ data, maxItems = 10, className, onBarClick }: SchoolRankingChartProps) {
   const chartData = data.slice(0, maxItems).map(d => ({
     name: d.name.length > 25 ? d.name.substring(0, 22) + '...' : d.name,
     fullName: d.name,
+    slug: d.slug,
     attendance: d.attendance,
     criticalPercent: d.criticalPercent,
   }));
@@ -45,6 +48,12 @@ export function SchoolRankingChart({ data, maxItems = 10, className }: SchoolRan
     if (attendance < 75) return COLORS.critical;
     if (attendance < 80) return COLORS.alert;
     return COLORS.ok;
+  };
+
+  const handleBarClick = (data: { slug: string }) => {
+    if (onBarClick) {
+      onBarClick(data.slug);
+    }
   };
 
   return (
@@ -80,9 +89,14 @@ export function SchoolRankingChart({ data, maxItems = 10, className }: SchoolRan
               borderRadius: '8px',
             }}
           />
-          <Bar dataKey="attendance" radius={[0, 4, 4, 0]}>
+          <Bar 
+            dataKey="attendance" 
+            radius={[0, 4, 4, 0]}
+            onClick={(data) => handleBarClick(data)}
+            style={{ cursor: onBarClick ? 'pointer' : 'default' }}
+          >
             {chartData.map((entry, index) => (
-              <Cell key={`cell-${index}`} fill={getBarColor(entry.attendance)} />
+              <Cell key={`cell-${index}`} fill={getBarColor(entry.attendance)} style={{ cursor: onBarClick ? 'pointer' : 'default' }} />
             ))}
             <LabelList
               dataKey="attendance"

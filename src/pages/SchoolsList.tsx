@@ -36,10 +36,12 @@ export default function SchoolsList() {
         <SchoolRankingChart
           data={schools.map(s => ({
             name: s.schoolName,
+            slug: s.schoolSlug,
             attendance: s.averageAttendance,
             criticalPercent: s.criticalPercent,
           }))}
           maxItems={15}
+          onBarClick={(slug) => navigate(`/escolas/${slug}`)}
         />
       </div>
 
