@@ -1,6 +1,6 @@
 import { ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { 
+import {
   LayoutDashboard, 
   School, 
   GitCompare, 
@@ -8,8 +8,7 @@ import {
   Info,
   Settings,
   Menu,
-  X,
-  AlertTriangle
+  X
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
@@ -132,18 +131,6 @@ export function Layout({ children }: LayoutProps) {
         </div>
       </header>
 
-      {/* Demo banner */}
-      <div className="bg-status-alert-bg border-b border-status-alert/20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2">
-          <div className="flex items-center gap-2 text-status-alert text-sm">
-            <AlertTriangle className="h-4 w-4" />
-            <span className="font-medium">
-              Dados demonstrativos (fictícios) — escolas reais de Goiana/PE
-            </span>
-          </div>
-        </div>
-      </div>
-
       {/* Main content */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         {children}
@@ -153,7 +140,7 @@ export function Layout({ children }: LayoutProps) {
       <footer className="border-t border-border mt-auto">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <p className="text-xs text-muted-foreground text-center">
-            Painel Público de Frequência Escolar — Município de Goiana/PE • Dados fictícios para demonstração
+            Painel Público de Frequência Escolar — Município de Goiana/PE
           </p>
         </div>
       </footer>

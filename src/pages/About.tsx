@@ -214,9 +214,7 @@ export default function About() {
               <div>
                 <h4 className="font-medium mb-2">Escolas</h4>
                 <p className="text-sm text-muted-foreground">
-                  As 23 escolas listadas são <strong>reais</strong> da rede municipal de Goiana/PE. 
-                  Os dados de alunos, turmas e frequência são <strong>fictícios</strong>, 
-                  gerados para demonstração do sistema.
+                  As 23 escolas listadas são <strong>reais</strong> da rede municipal de Goiana/PE.
                 </p>
               </div>
               <div>
