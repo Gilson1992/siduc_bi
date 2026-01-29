@@ -16,8 +16,12 @@ const Components = lazy(() => import("./pages/Components"));
 const About = lazy(() => import("./pages/About"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
-// i-Diário page (new)
+// i-Diário page (existing)
 const IDiario = lazy(() => import("./pages/IDiario"));
+
+// i-Educar pages (NEW)
+const IEducarOcupacao = lazy(() => import("./pages/IEducarOcupacao"));
+const IEducarMovimentacao = lazy(() => import("./pages/IEducarMovimentacao"));
 
 const queryClient = new QueryClient();
 
@@ -46,8 +50,12 @@ const App = () => (
                 <Route path="/componentes" element={<Components />} />
                 <Route path="/sobre" element={<About />} />
                 
-                {/* i-Diário route (new) */}
+                {/* i-Diário route (existing) */}
                 <Route path="/i-diario" element={<IDiario />} />
+                
+                {/* i-Educar routes (NEW) */}
+                <Route path="/i-educar/ocupacao" element={<IEducarOcupacao />} />
+                <Route path="/i-educar/movimentacao" element={<IEducarMovimentacao />} />
               </Route>
               
               {/* 404 - outside shell */}
