@@ -11,7 +11,7 @@ import {
   ChevronDown,
   ChevronRight
 } from 'lucide-react';
-import logoSiduc from '@/assets/logo-siduc.png';
+import logoSiducWhite from '@/assets/siduc-white.png';
 import {
   Sidebar,
   SidebarContent,
@@ -77,7 +77,7 @@ export function AppSidebar() {
       <SidebarHeader className="border-b border-sidebar-border">
         <div className="flex items-center gap-3 px-2 py-3">
           <img 
-            src={logoSiduc} 
+            src={logoSiducWhite} 
             alt="SIDUC" 
             className="h-10 w-10 object-contain flex-shrink-0"
           />
