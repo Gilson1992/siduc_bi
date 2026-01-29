@@ -129,7 +129,7 @@ export function AppSidebar() {
                       <UserCheck className="h-4 w-4" />
                       {!collapsed && (
                         <>
-                          <span className="flex-1">Presença</span>
+                          <span className="flex-1">Siduc Presença</span>
                           {presencaOpen ? (
                             <ChevronDown className="h-4 w-4" />
                           ) : (
@@ -178,7 +178,7 @@ export function AppSidebar() {
                       <BookOpen className="h-4 w-4" />
                       {!collapsed && (
                         <>
-                          <span className="flex-1">i-Diário</span>
+                          <span className="flex-1">Siduc Diário</span>
                           {idiarioOpen ? (
                             <ChevronDown className="h-4 w-4" />
                           ) : (
@@ -227,7 +227,7 @@ export function AppSidebar() {
                       <GraduationCap className="h-4 w-4" />
                       {!collapsed && (
                         <>
-                          <span className="flex-1">i-Educar</span>
+                          <span className="flex-1">Siduc Gestão</span>
                           {ieducarOpen ? (
                             <ChevronDown className="h-4 w-4" />
                           ) : (
