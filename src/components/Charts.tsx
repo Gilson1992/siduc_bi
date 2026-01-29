@@ -10,6 +10,7 @@ import {
   Line,
   Cell,
   Legend,
+  LabelList,
 } from 'recharts';
 import { cn } from '@/lib/utils';
 
@@ -83,6 +84,13 @@ export function SchoolRankingChart({ data, maxItems = 10, className }: SchoolRan
             {chartData.map((entry, index) => (
               <Cell key={`cell-${index}`} fill={getBarColor(entry.attendance)} />
             ))}
+            <LabelList
+              dataKey="attendance"
+              position="right"
+              formatter={(v: number) => `${v.toFixed(1)}%`}
+              fill="hsl(var(--foreground))"
+              fontSize={11}
+            />
           </Bar>
         </BarChart>
       </ResponsiveContainer>
@@ -178,13 +186,29 @@ export function ShiftComparisonChart({ data, className }: ShiftComparisonChartPr
             name="Frequência Média" 
             fill={COLORS.primary} 
             radius={[4, 4, 0, 0]}
-          />
+          >
+            <LabelList
+              dataKey="attendance"
+              position="top"
+              formatter={(v: number) => `${v.toFixed(1)}%`}
+              fill="hsl(var(--foreground))"
+              fontSize={11}
+            />
+          </Bar>
           <Bar 
             dataKey="criticalPercent" 
             name="% Críticos" 
             fill={COLORS.critical} 
             radius={[4, 4, 0, 0]}
-          />
+          >
+            <LabelList
+              dataKey="criticalPercent"
+              position="top"
+              formatter={(v: number) => `${v.toFixed(1)}%`}
+              fill="hsl(var(--foreground))"
+              fontSize={11}
+            />
+          </Bar>
         </BarChart>
       </ResponsiveContainer>
     </div>
@@ -243,6 +267,13 @@ export function ComponentChart({ data, className }: ComponentChartProps) {
             {data.map((entry, index) => (
               <Cell key={`cell-${index}`} fill={getBarColor(entry.averageAttendance)} />
             ))}
+            <LabelList
+              dataKey="averageAttendance"
+              position="right"
+              formatter={(v: number) => `${v.toFixed(1)}%`}
+              fill="hsl(var(--foreground))"
+              fontSize={11}
+            />
           </Bar>
         </BarChart>
       </ResponsiveContainer>

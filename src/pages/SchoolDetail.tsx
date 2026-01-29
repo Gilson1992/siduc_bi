@@ -6,7 +6,7 @@ import { DataTable } from '@/components/DataTable';
 import { StatusBadge } from '@/components/StatusBadge';
 import { StudentPresenceCalendar } from '@/components/StudentPresenceCalendar';
 import { useAppContext } from '@/contexts/AppContext';
-import { useAttendanceData, useStudentsForSchool, useClassesForSchool } from '@/hooks/useAttendanceData';
+import { useAttendanceData } from '@/hooks/useAttendanceData';
 import { getSchoolBySlug } from '@/data/schools';
 import { 
   Users, 
@@ -27,16 +27,25 @@ import {
 } from '@/components/ui/dialog';
 import { useState } from 'react';
 import { StudentAttendanceStats } from '@/types/attendance';
+import { useMemo } from 'react';
 
 export default function SchoolDetail() {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
   const { filters, thresholds } = useAppContext();
-  const { getStudentDailyPresence } = useAttendanceData(filters, thresholds);
+  const { getStudentDailyPresence, students: allStudents, classes: allClasses } = useAttendanceData(filters, thresholds);
   
   const school = getSchoolBySlug(slug || '');
-  const students = useStudentsForSchool(school?.id || '', filters, thresholds);
-  const classes = useClassesForSchool(school?.id || '', filters, thresholds);
+
+  const students = useMemo(() => {
+    if (!school?.id) return [];
+    return allStudents.filter(s => s.schoolId === school.id);
+  }, [allStudents, school?.id]);
+
+  const classes = useMemo(() => {
+    if (!school?.id) return [];
+    return allClasses.filter(c => c.schoolId === school.id);
+  }, [allClasses, school?.id]);
   
   const [selectedStudent, setSelectedStudent] = useState<StudentAttendanceStats | null>(null);
 

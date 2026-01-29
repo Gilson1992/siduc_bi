@@ -55,6 +55,10 @@ export function useAttendanceData(
   const attendanceDaily = useMemo(() => getAttendanceDaily(), []);
   const attendanceClass = useMemo(() => getAttendanceClass(), []);
 
+  const studentMap = useMemo(() => {
+    return new Map(students.map(s => [s.id, s] as const));
+  }, [students]);
+
   // Filter dates
   const filteredDates = useMemo(() => {
     const start = new Date(filters.startDate);
@@ -384,52 +388,51 @@ export function useAttendanceData(
 
   // Calculate trend data (weekly)
   const trendData = useMemo((): TrendDataPoint[] => {
-    const weeks: TrendDataPoint[] = [];
     const startDate = new Date(filters.startDate);
     const endDate = new Date(filters.endDate);
-    
-    let currentWeekStart = new Date(startDate);
-    // Align to Monday
-    const dayOfWeek = currentWeekStart.getDay();
-    const diff = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
-    currentWeekStart.setDate(currentWeekStart.getDate() + diff);
-    
-    while (currentWeekStart <= endDate) {
-      const weekEnd = new Date(currentWeekStart);
-      weekEnd.setDate(weekEnd.getDate() + 6);
-      
-      let totalPresent = 0;
-      let totalPlanned = 0;
-      
-      filteredStudents.forEach(student => {
-        const schoolDays = schoolDaysInPeriod.get(student.schoolId) || [];
-        const studentAttendance = attendanceMap.get(student.id) || new Map();
-        
-        schoolDays.forEach(date => {
-          const d = new Date(date);
-          if (d >= currentWeekStart && d <= weekEnd && d <= endDate && d >= startDate) {
-            totalPlanned++;
-            const record = studentAttendance.get(date);
-            if (!record?.absent) {
-              totalPresent++;
-            }
-          }
-        });
-      });
-      
-      if (totalPlanned > 0) {
-        weeks.push({
-          date: currentWeekStart.toISOString().split('T')[0],
-          label: `${currentWeekStart.getDate()}/${currentWeekStart.getMonth() + 1}`,
-          attendance: (totalPresent / totalPlanned) * 100,
-        });
+
+    // Monday-aligned week start key for a given date
+    const getWeekKey = (dateStr: string) => {
+      const d = new Date(dateStr);
+      const day = d.getDay();
+      const diff = day === 0 ? -6 : 1 - day;
+      d.setDate(d.getDate() + diff);
+      return d.toISOString().split('T')[0];
+    };
+
+    const weekAgg = new Map<string, { planned: number; present: number }>();
+
+    // Single pass across all planned school days for all filtered students
+    filteredStudents.forEach(student => {
+      const schoolDays = schoolDaysInPeriod.get(student.schoolId) || [];
+      const studentAttendance = attendanceMap.get(student.id) || new Map();
+
+      for (const date of schoolDays) {
+        const d = new Date(date);
+        if (d < startDate || d > endDate) continue;
+
+        const weekKey = getWeekKey(date);
+        if (!weekAgg.has(weekKey)) weekAgg.set(weekKey, { planned: 0, present: 0 });
+        const entry = weekAgg.get(weekKey)!;
+        entry.planned++;
+        const record = studentAttendance.get(date);
+        if (!record?.absent) entry.present++;
       }
-      
-      currentWeekStart.setDate(currentWeekStart.getDate() + 7);
-    }
-    
+    });
+
+    const weeks = Array.from(weekAgg.entries())
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([weekStart, data]) => {
+        const ws = new Date(weekStart);
+        return {
+          date: weekStart,
+          label: `${ws.getDate()}/${ws.getMonth() + 1}`,
+          attendance: data.planned > 0 ? (data.present / data.planned) * 100 : 0,
+        };
+      });
+
     return weeks;
-  }, [filters, filteredStudents, schoolDaysInPeriod, attendanceMap]);
+  }, [filters.startDate, filters.endDate, filteredStudents, schoolDaysInPeriod, attendanceMap]);
 
   // Component stats (for class-based attendance)
   const componentStats = useMemo((): ComponentStats[] => {
@@ -440,8 +443,8 @@ export function useAttendanceData(
     attendanceClass.forEach(a => {
       const d = new Date(a.date);
       if (d < filteredDates.start || d > filteredDates.end) return;
-      
-      const student = students.find(s => s.id === a.studentId);
+
+      const student = studentMap.get(a.studentId);
       if (!student || student.enrollmentStatus !== 'active') return;
       
       if (!statsMap.has(a.component)) {
@@ -461,7 +464,7 @@ export function useAttendanceData(
         ? ((data.planned - data.absences) / data.planned) * 100 
         : 0,
     })).sort((a, b) => a.averageAttendance - b.averageAttendance);
-  }, [attendanceClass, filteredDates, filters.attendanceType, students]);
+  }, [attendanceClass, filteredDates, filters.attendanceType, studentMap]);
 
   // Get student daily presence for detail view
   const getStudentDailyPresence = (studentId: string): DailyPresence[] => {
