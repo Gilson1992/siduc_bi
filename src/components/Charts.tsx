@@ -14,13 +14,14 @@ import {
 } from 'recharts';
 import { cn } from '@/lib/utils';
 
-// Colors from our design system
+// Colors from our design system - Electric Cyan & Deep Indigo
 const COLORS = {
-  primary: 'hsl(215, 70%, 45%)',
+  primary: 'hsl(192, 100%, 50%)',
+  deepIndigo: 'hsl(218, 48%, 20%)',
   ok: 'hsl(142, 60%, 40%)',
   alert: 'hsl(38, 92%, 50%)',
   critical: 'hsl(0, 72%, 50%)',
-  muted: 'hsl(215, 15%, 45%)',
+  muted: 'hsl(218, 30%, 45%)',
 };
 
 interface SchoolRankingChartProps {
