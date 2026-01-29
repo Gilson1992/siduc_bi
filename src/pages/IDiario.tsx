@@ -52,8 +52,8 @@ import {
 import { DiaryFilterState, RegistrationMode, PendingItem } from '@/types/idiario';
 import { useDiaryData } from '@/hooks/useDiaryData';
 import { schools } from '@/data/schools';
+import { getClasses } from '@/data/seedGenerator';
 import { cn } from '@/lib/utils';
-
 // Color constants
 const COLORS = {
   primary: 'hsl(192, 100%, 50%)',
@@ -72,6 +72,9 @@ const registrationModeLabels: Record<RegistrationMode, string> = {
 };
 
 const districts = ['Sede', 'Tejucupapo', 'Ponta de Pedras'];
+
+// Get all classes for filtering
+const allClasses = getClasses();
 
 export default function IDiario() {
   // Default date range: last 3 months
@@ -107,6 +110,32 @@ export default function IDiario() {
     weeklyTrend,
     getDayDetails,
   } = useDiaryData(filters);
+  
+  // Filtered schools based on district
+  const filteredSchools = useMemo(() => {
+    if (!filters.district) return schools;
+    return schools.filter(s => s.district === filters.district);
+  }, [filters.district]);
+  
+  // Filtered classes based on school and other filters
+  const filteredClasses = useMemo(() => {
+    return allClasses.filter(cls => {
+      if (filters.schoolId && cls.schoolId !== filters.schoolId) return false;
+      if (filters.district) {
+        const school = schools.find(s => s.id === cls.schoolId);
+        if (!school || school.district !== filters.district) return false;
+      }
+      if (filters.gradeLevel !== 'all' && cls.gradeLevel !== filters.gradeLevel) return false;
+      if (filters.shift !== 'all' && cls.shift !== filters.shift) return false;
+      return true;
+    });
+  }, [filters.schoolId, filters.district, filters.gradeLevel, filters.shift]);
+  
+  // Filtered teachers based on district
+  const filteredTeachers = useMemo(() => {
+    if (!filters.district) return teachers;
+    return teachers.filter(t => t.district === filters.district);
+  }, [teachers, filters.district]);
   
   // Day details for drilldown
   const dayDetails = useMemo(() => {
@@ -206,7 +235,7 @@ export default function IDiario() {
             <div className="mt-4 pt-4 border-t border-border grid grid-cols-2 md:grid-cols-4 gap-3">
               <Select
                 value={filters.district || 'all'}
-                onValueChange={(v) => setFilters(f => ({ ...f, district: v === 'all' ? '' : v }))}
+                onValueChange={(v) => setFilters(f => ({ ...f, district: v === 'all' ? '' : v, schoolId: '' }))}
               >
                 <SelectTrigger>
                   <SelectValue placeholder="Distrito" />
@@ -221,14 +250,14 @@ export default function IDiario() {
               
               <Select
                 value={filters.schoolId || 'all'}
-                onValueChange={(v) => setFilters(f => ({ ...f, schoolId: v === 'all' ? '' : v }))}
+                onValueChange={(v) => setFilters(f => ({ ...f, schoolId: v === 'all' ? '' : v, classId: '' }))}
               >
                 <SelectTrigger>
                   <SelectValue placeholder="Escola" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">Todas as Escolas</SelectItem>
-                  {schools.map(s => (
+                  {filteredSchools.map(s => (
                     <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>
                   ))}
                 </SelectContent>
@@ -265,6 +294,21 @@ export default function IDiario() {
               </Select>
               
               <Select
+                value={filters.classId || 'all'}
+                onValueChange={(v) => setFilters(f => ({ ...f, classId: v === 'all' ? '' : v }))}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Turma" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Todas as Turmas</SelectItem>
+                  {filteredClasses.slice(0, 100).map(c => (
+                    <SelectItem key={c.id} value={c.id}>{c.name} - {schools.find(s => s.id === c.schoolId)?.name.substring(0, 20)}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              
+              <Select
                 value={filters.component || 'all'}
                 onValueChange={(v) => setFilters(f => ({ ...f, component: v === 'all' ? '' : v }))}
               >
@@ -288,7 +332,7 @@ export default function IDiario() {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">Todos os Professores</SelectItem>
-                  {teachers.slice(0, 50).map(t => (
+                  {filteredTeachers.slice(0, 50).map(t => (
                     <SelectItem key={t.id} value={t.id}>{t.name}</SelectItem>
                   ))}
                 </SelectContent>
