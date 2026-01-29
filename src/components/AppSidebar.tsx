@@ -9,7 +9,10 @@ import {
   GitCompare,
   Info,
   ChevronDown,
-  ChevronRight
+  ChevronRight,
+  GraduationCap,
+  Users,
+  ArrowRightLeft
 } from 'lucide-react';
 import logoSiducWhite from '@/assets/siduc-white.png';
 import {
@@ -46,6 +49,12 @@ const idiarioRoutes = [
   { path: '/i-diario', label: 'Execução de Aulas', icon: LayoutDashboard },
 ];
 
+// i-Educar routes (NEW)
+const ieducarRoutes = [
+  { path: '/i-educar/ocupacao', label: 'Enturmação & Ocupação', icon: Users },
+  { path: '/i-educar/movimentacao', label: 'Movimentação de Matrícula', icon: ArrowRightLeft },
+];
+
 export function AppSidebar() {
   const location = useLocation();
   const navigate = useNavigate();
@@ -54,12 +63,14 @@ export function AppSidebar() {
   const collapsed = state === 'collapsed';
   
   // Determine which section is active
-  const isPresencaActive = !location.pathname.startsWith('/i-diario');
+  const isPresencaActive = !location.pathname.startsWith('/i-diario') && !location.pathname.startsWith('/i-educar');
   const isIDiarioActive = location.pathname.startsWith('/i-diario');
+  const isIEducarActive = location.pathname.startsWith('/i-educar');
   
   // Keep sections expanded based on active route
   const [presencaOpen, setPresencaOpen] = useState(isPresencaActive);
   const [idiarioOpen, setIDiarioOpen] = useState(isIDiarioActive);
+  const [ieducarOpen, setIEducarOpen] = useState(isIEducarActive);
   
   // Navigate preserving query params
   const handleNavigate = (path: string) => {
@@ -182,6 +193,55 @@ export function AppSidebar() {
                     <CollapsibleContent>
                       <SidebarMenuSub>
                         {idiarioRoutes.map(route => (
+                          <SidebarMenuSubItem key={route.path}>
+                            <SidebarMenuSubButton
+                              onClick={() => handleNavigate(route.path)}
+                              isActive={isActive(route.path)}
+                              className="cursor-pointer"
+                            >
+                              <route.icon className="h-4 w-4" />
+                              <span>{route.label}</span>
+                            </SidebarMenuSubButton>
+                          </SidebarMenuSubItem>
+                        ))}
+                      </SidebarMenuSub>
+                    </CollapsibleContent>
+                  )}
+                </SidebarMenuItem>
+              </Collapsible>
+              
+              {/* i-Educar Section (NEW) */}
+              <Collapsible 
+                open={ieducarOpen} 
+                onOpenChange={setIEducarOpen}
+                className="group/collapsible"
+              >
+                <SidebarMenuItem>
+                  <CollapsibleTrigger asChild>
+                    <SidebarMenuButton
+                      className={cn(
+                        'w-full',
+                        isIEducarActive && 'bg-sidebar-accent text-sidebar-accent-foreground'
+                      )}
+                    >
+                      <GraduationCap className="h-4 w-4" />
+                      {!collapsed && (
+                        <>
+                          <span className="flex-1">i-Educar</span>
+                          {ieducarOpen ? (
+                            <ChevronDown className="h-4 w-4" />
+                          ) : (
+                            <ChevronRight className="h-4 w-4" />
+                          )}
+                        </>
+                      )}
+                    </SidebarMenuButton>
+                  </CollapsibleTrigger>
+                  
+                  {!collapsed && (
+                    <CollapsibleContent>
+                      <SidebarMenuSub>
+                        {ieducarRoutes.map(route => (
                           <SidebarMenuSubItem key={route.path}>
                             <SidebarMenuSubButton
                               onClick={() => handleNavigate(route.path)}
