@@ -46,7 +46,7 @@ const presencaRoutes = [
 
 // i-Diário routes
 const idiarioRoutes = [
-  { path: '/i-diario', label: 'Execução de Aulas', icon: LayoutDashboard },
+  { path: '/diario', label: 'Execução de Aulas', icon: LayoutDashboard },
 ];
 
 // i-Educar routes (NEW)
@@ -63,8 +63,8 @@ export function AppSidebar() {
   const collapsed = state === 'collapsed';
   
   // Determine which section is active
-  const isPresencaActive = !location.pathname.startsWith('/i-diario') && !location.pathname.startsWith('/i-educar');
-  const isIDiarioActive = location.pathname.startsWith('/i-diario');
+  const isPresencaActive = !location.pathname.startsWith('/diario') && !location.pathname.startsWith('/i-educar');
+  const isIDiarioActive = location.pathname.startsWith('/diario');
   const isIEducarActive = location.pathname.startsWith('/i-educar');
   
   // Keep sections expanded based on active route

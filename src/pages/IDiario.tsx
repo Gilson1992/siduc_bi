@@ -174,7 +174,7 @@ export default function IDiario() {
     <div className="space-y-6">
       {/* Page Header */}
       <div>
-        <h1 className="text-2xl font-bold text-foreground">i-Diário</h1>
+        <h1 className="text-2xl font-bold text-foreground">Diário</h1>
         <p className="text-muted-foreground">
           Execução de Aulas — Planejado × Registrado
         </p>

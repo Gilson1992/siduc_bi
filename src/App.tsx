@@ -51,7 +51,7 @@ const App = () => (
                 <Route path="/sobre" element={<About />} />
                 
                 {/* i-Diário route (existing) */}
-                <Route path="/i-diario" element={<IDiario />} />
+                <Route path="/diario" element={<IDiario />} />
                 
                 {/* i-Educar routes (NEW) */}
                 <Route path="/i-educar/ocupacao" element={<IEducarOcupacao />} />
